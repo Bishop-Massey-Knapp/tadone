@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaDone - Todo List Manager</title>
+    <meta http-equiv="refresh" content="0; url=todo-web.html">
+    <link rel="canonical" href="todo-web.html">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #0E816A 0%, #32322C 100%);
+            color: white;
+            text-align: center;
+        }
+        .loading {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading">
+        <h1>TaDone</h1>
+        <p>Loading your todo list...</p>
+        <p><a href="todo-web.html" style="color: #79F6DD;">Click here if you're not redirected automatically</a></p>
+    </div>
+    
+    <script>
+        // Immediate redirect as backup
+        window.location.replace('todo-web.html');
+    </script>
+</body>
+</html>

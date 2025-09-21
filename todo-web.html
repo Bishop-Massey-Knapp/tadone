@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TaDone - A beautiful, modern todo list application with persistent storage and intuitive design. Stay organized and get things done!">
+    <meta name="keywords" content="todo, task manager, productivity, organizer, TaDone">
+    <meta name="author" content="TaDone">
+    <title>TaDone - Todo List Manager</title>
+    <link rel="icon" type="image/svg+xml" href="assets/favicon-tadone.svg">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: url('assets/tadone-background.png') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #13C4A3 0%, #79F6DD 100%);
+            color: #32322C;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .input-section {
+            padding: 30px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .task-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #79F6DD;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .task-input:focus {
+            outline: none;
+            border-color: #13C4A3;
+        }
+
+        .btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #13C4A3 0%, #0E816A 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #F7C548 0%, #DB8606 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(247, 197, 72, 0.4);
+        }
+
+        .btn-success {
+            background: #0E816A;
+            color: white;
+            padding: 8px 12px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #F7C548 0%, #DB8606 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(247, 197, 72, 0.4);
+        }
+
+        .btn-danger {
+            background: #D3D3D3;
+            color: #32322C;
+            padding: 8px 12px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-danger:hover {
+            background: #A13A23;
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(161, 58, 35, 0.4);
+        }
+
+        .btn-warning {
+            background: #F7C548;
+            color: #32322C;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .btn-warning:hover {
+            background: #DB8606;
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(219, 134, 6, 0.4);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .stats-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .stats-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #13C4A3;
+        }
+
+        .stats-label {
+            color: #32322C;
+            font-size: 0.9em;
+        }
+
+        .todo-list {
+            padding: 0 30px 30px;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #79F6DD;
+            border-radius: 10px;
+            border-left: 4px solid #13C4A3;
+            transition: all 0.3s;
+        }
+
+        .todo-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(50, 50, 44, 0.2);
+        }
+
+        .todo-item.completed {
+            opacity: 0.7;
+            border-left-color: #0E816A;
+            background: #D1F6EF;
+        }
+
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+            color: #32322C;
+        }
+
+        .todo-text {
+            flex: 1;
+            font-size: 16px;
+            color: #32322C;
+        }
+
+        .todo-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 30px;
+            color: #32322C;
+        }
+
+        .empty-state img {
+            width: 100px;
+            opacity: 0.3;
+            margin-bottom: 20px;
+        }
+
+        .error-message {
+            background: #F7C548;
+            color: #32322C;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            border: 1px solid #DB8606;
+        }
+
+        .success-message {
+            background: #79F6DD;
+            color: #32322C;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            border: 1px solid #13C4A3;
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                margin: 0;
+                border-radius: 0;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <img src="assets/tadone-logo-dark.png" alt="Tadone Logo" style="height: 40px; margin-bottom: 15px;">
+            <h1 style="font-size: 1.8em;">Todo List Manager</h1>
+            <p>Stay organized and get things done!</p>
+        </div>
+
+        <div class="input-section">
+            <div id="message-container"></div>
+            
+            <div class="input-group">
+                <input 
+                    type="text" 
+                    id="taskInput" 
+                    class="task-input" 
+                    placeholder="Enter a new task..."
+                    maxlength="200"
+                    aria-label="Task description"
+                    autocomplete="off"
+                >
+                <button class="btn btn-primary" onclick="addTask()">Add Task</button>
+            </div>
+
+            <div class="stats">
+                <div class="stats-item">
+                    <div class="stats-number" id="totalTasks">0</div>
+                    <div class="stats-label">Total Tasks</div>
+                </div>
+                <div class="stats-item">
+                    <div class="stats-number" id="completedTasks">0</div>
+                    <div class="stats-label">Completed</div>
+                </div>
+                <div class="stats-item">
+                    <div class="stats-number" id="pendingTasks">0</div>
+                    <div class="stats-label">Pending</div>
+                </div>
+            </div>
+
+            <button class="btn btn-warning" onclick="clearCompleted()" id="clearBtn" style="display: none;">
+                🧹 Clear Completed Tasks
+            </button>
+        </div>
+
+        <div class="todo-list">
+            <div id="todoContainer">
+                <div class="empty-state">
+                    <div style="font-size: 4em;">📋</div>
+                    <h3>No tasks yet!</h3>
+                    <p>Add your first task above to get started.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class TodoListManager {
+            constructor() {
+                this.todos = this.loadTodos();
+                this.nextId = this.getNextId();
+                this.render();
+                
+                // Add enter key support
+                document.getElementById('taskInput').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        addTask();
+                    }
+                });
+            }
+
+            loadTodos() {
+                try {
+                    const saved = localStorage.getItem('todos');
+                    return saved ? JSON.parse(saved) : [];
+                } catch (error) {
+                    this.showMessage('Error loading saved todos. Starting fresh.', 'error');
+                    return [];
+                }
+            }
+
+            saveTodos() {
+                try {
+                    localStorage.setItem('todos', JSON.stringify(this.todos));
+                } catch (error) {
+                    this.showMessage('Error saving todos to local storage.', 'error');
+                }
+            }
+
+            getNextId() {
+                return this.todos.length > 0 ? Math.max(...this.todos.map(t => t.id)) + 1 : 1;
+            }
+
+            addTask(taskText) {
+                // Input validation
+                if (!taskText || !taskText.trim()) {
+                    this.showMessage('Task cannot be empty!', 'error');
+                    return false;
+                }
+
+                if (taskText.trim().length > 200) {
+                    this.showMessage('Task is too long! Maximum 200 characters.', 'error');
+                    return false;
+                }
+
+                const newTask = {
+                    id: this.nextId++,
+                    task: taskText.trim(),
+                    completed: false,
+                    createdAt: new Date().toISOString()
+                };
+
+                this.todos.push(newTask);
+                this.saveTodos();
+                this.render();
+                this.showMessage(`✓ Added: "${newTask.task}"`, 'success');
+                return true;
+            }
+
+            toggleComplete(id) {
+                const todo = this.todos.find(t => t.id === id);
+                if (todo) {
+                    todo.completed = !todo.completed;
+                    this.saveTodos();
+                    this.render();
+                    
+                    const message = todo.completed 
+                        ? `✓ Completed: "${todo.task}"` 
+                        : `↺ Reopened: "${todo.task}"`;
+                    this.showMessage(message, 'success');
+                }
+            }
+
+            deleteTask(id) {
+                const todo = this.todos.find(t => t.id === id);
+                if (todo && confirm(`Are you sure you want to delete "${todo.task}"?`)) {
+                    this.todos = this.todos.filter(t => t.id !== id);
+                    this.saveTodos();
+                    this.render();
+                    this.showMessage(`🗑️ Deleted: "${todo.task}"`, 'success');
+                }
+            }
+
+            clearCompleted() {
+                const completedCount = this.todos.filter(t => t.completed).length;
+                if (completedCount === 0) {
+                    this.showMessage('No completed tasks to clear.', 'error');
+                    return;
+                }
+
+                if (confirm(`Are you sure you want to delete ${completedCount} completed task(s)?`)) {
+                    this.todos = this.todos.filter(t => !t.completed);
+                    this.saveTodos();
+                    this.render();
+                    this.showMessage(`🧹 Cleared ${completedCount} completed task(s)`, 'success');
+                }
+            }
+
+            render() {
+                this.updateStats();
+                this.renderTodos();
+                this.updateClearButton();
+            }
+
+            updateStats() {
+                const total = this.todos.length;
+                const completed = this.todos.filter(t => t.completed).length;
+                const pending = total - completed;
+
+                document.getElementById('totalTasks').textContent = total;
+                document.getElementById('completedTasks').textContent = completed;
+                document.getElementById('pendingTasks').textContent = pending;
+            }
+
+            renderTodos() {
+                const container = document.getElementById('todoContainer');
+                
+                if (this.todos.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div style="font-size: 4em;">📋</div>
+                            <h3>No tasks yet!</h3>
+                            <p>Add your first task above to get started.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Sort todos: incomplete first, then by creation date
+                const sortedTodos = [...this.todos].sort((a, b) => {
+                    if (a.completed !== b.completed) {
+                        return a.completed ? 1 : -1;
+                    }
+                    return new Date(b.createdAt) - new Date(a.createdAt);
+                });
+
+                container.innerHTML = sortedTodos.map(todo => `
+                    <div class="todo-item ${todo.completed ? 'completed' : ''}">
+                        <div class="todo-text">${this.escapeHtml(todo.task)}</div>
+                        <div class="todo-actions">
+                            <button 
+                                class="btn ${todo.completed ? 'btn-warning' : 'btn-success'}" 
+                                onclick="todoManager.toggleComplete(${todo.id})"
+                                title="${todo.completed ? 'Mark as incomplete' : 'Mark as complete'}"
+                            >
+                                ${todo.completed ? '↺' : '✓'}
+                            </button>
+                            <button 
+                                class="btn btn-danger" 
+                                onclick="todoManager.deleteTask(${todo.id})"
+                                title="Delete task"
+                            >
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            updateClearButton() {
+                const clearBtn = document.getElementById('clearBtn');
+                const hasCompleted = this.todos.some(t => t.completed);
+                clearBtn.style.display = hasCompleted ? 'block' : 'none';
+            }
+
+            showMessage(text, type) {
+                const container = document.getElementById('message-container');
+                const messageClass = type === 'error' ? 'error-message' : 'success-message';
+                
+                container.innerHTML = `<div class="${messageClass}">${this.escapeHtml(text)}</div>`;
+                
+                // Auto-remove message after 3 seconds
+                setTimeout(() => {
+                    container.innerHTML = '';
+                }, 3000);
+            }
+
+            escapeHtml(unsafe) {
+                return unsafe
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
+            }
+        }
+
+        // Initialize the app
+        const todoManager = new TodoListManager();
+
+        // Global functions for button clicks
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            const taskText = input.value;
+            
+            if (todoManager.addTask(taskText)) {
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        function clearCompleted() {
+            todoManager.clearCompleted();
+        }
+    </script>
+</body>
+</html>
